@@ -1,24 +1,39 @@
 
 import 'package:flutter/cupertino.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 sealed class ChatState {
     List<ChatMessage> messages = [];
   ScrollController scrollController = ScrollController();
+  String speechTxt = '';
+  SpeechToText speechToText = SpeechToText();
+  bool isSpeechEnable = false;
+  bool isSpeechStart = false;
 
    ChatState({
     required this.messages,
+       this.isSpeechStart = false,
+       this.isSpeechEnable = false,
+       this.speechTxt = '',
    });
+
 }
 
 final class ChatInitial extends ChatState {
-
   ChatInitial() : super(messages: []);
 }
 
 final class ChatLoaded extends ChatState {
-
    ChatLoaded({
     required super.messages,
+  });
+}
+
+final class SpeechToTextLoaded extends ChatState {
+  SpeechToTextLoaded({
+    super.isSpeechStart,
+    super.speechTxt,
+     required super.messages,
   });
 }
 

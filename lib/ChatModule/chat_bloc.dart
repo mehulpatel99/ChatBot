@@ -4,6 +4,7 @@ import 'package:chatbot/utils/SessionManager.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
 
 import 'chat_event.dart';
 import 'chat_state.dart';
@@ -165,6 +166,35 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     on<ScrollEvent>((event,emit){
       scroll(isFirst: true);
+    });
+
+    on<SpeechInitializeEvent>((event,emit) async {
+      var enable = await state.speechToText.initialize();
+      state.isSpeechEnable = enable;
+     });
+
+    void _onSpeechResult(SpeechRecognitionResult result) {
+      add(
+        SpeechResultEvent(result.recognizedWords),
+      );
+    }
+    on<SpeechStartEvent>((event, emit) async {
+      SpeechToTextLoaded(messages: state.messages,isSpeechStart: true);
+      await state.speechToText.listen(
+        onResult: _onSpeechResult,
+      );
+    });
+
+    on<SpeechStopEvent>((event, emit) async {
+      await state.speechToText.stop();
+
+      emit( SpeechToTextLoaded(messages: state.messages,isSpeechStart: false));
+    });
+
+    on<SpeechResultEvent>((event, emit) {
+      emit(
+        SpeechToTextLoaded(messages: state.messages,isSpeechStart: state.isSpeechStart,speechTxt: event.text),
+      );
     });
 
   }

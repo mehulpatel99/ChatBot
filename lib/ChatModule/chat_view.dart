@@ -1,5 +1,6 @@
 import 'package:chatbot/ChatModule/chat_bloc.dart';
 import 'package:chatbot/ChatModule/chat_state.dart';
+import 'package:chatbot/utils/LogHelper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,6 +22,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     context.read<ChatBloc>().add(LoadChatsEvent());
     context.read<ChatBloc>().add(ScrollEvent());
+    context.read<ChatBloc>().add(SpeechInitializeEvent());
   }
 
   @override
@@ -141,6 +143,36 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           const SizedBox(width: 10),
+          BlocBuilder<ChatBloc,ChatState>(builder: (context, state) {
+            return GestureDetector(
+              onTap: (){
+                LogHelper("isSpeechEnable  >>> ${state.isSpeechEnable}");
+                LogHelper("isSpeechStart >>> ${state.isSpeechStart}");
+                if (!state.isSpeechEnable) return;
+
+
+                if(state.isSpeechStart){
+                  context.read<ChatBloc>().add(
+                      SpeechStopEvent()
+                  );
+                }else {
+                  context.read<ChatBloc>().add(
+                      SpeechStartEvent()
+                  );
+                }
+              },
+              child: Container(
+                padding:  EdgeInsets.all(14),
+                decoration:  BoxDecoration(
+                  color: Colors.deepPurple,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(state.isSpeechStart ? Icons.settings_voice_outlined : Icons.keyboard_voice, color: Colors.white),
+              ),
+            );
+          },),
+          const SizedBox(width: 10),
+
           GestureDetector(
             onTap: (){
              sendMsg();
@@ -154,6 +186,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: const Icon(Icons.send, color: Colors.white),
             ),
           ),
+
         ],
       ),
     );
